@@ -1,0 +1,11 @@
+VASP 6 on NVIDIA H200 GPUs in a Kubeflow notebook cloud
+Copyright 2026 Kisuk Kang
+
+This research was supported by the "Advanced GPU Utilization Support Program" funded by the
+Government of the Republic of Korea (Ministry of Science and ICT).
+
+Third-party software that is used but NOT included or redistributed:
+- VASP (source code, binaries, POTCAR files, makefile.include): requires a VASP license from VASP Software GmbH.
+- NVIDIA HPC SDK 25.3: download from NVIDIA under its own license.
+- NVIDIA NGC container image nvcr.io/nvidia/pytorch:24.05-py3: pulled at image build time under its own license.
+- Packages installed at image build time (pymatgen, ase, phonopy, custodian, JupyterLab, kubectl, ...): under their own licenses.

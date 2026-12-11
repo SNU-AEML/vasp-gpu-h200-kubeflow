@@ -1,0 +1,15 @@
+# SPDX-License-Identifier: Apache-2.0
+# Persistent volume claim on the shared (network) storage class, mounted as the notebook home.
+# Use this when the storage class cannot be selected in the web console.   kubectl apply -f pvc.yaml
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: <volume-name>
+  namespace: <namespace>              # on the platform we used: p-<project>
+spec:
+  storageClassName: <shared-storage-class>   # the network storage class assigned to your project (not node-local NVMe)
+  accessModes:
+    - ReadWriteMany                   # can be mounted by several notebooks/nodes
+  resources:
+    requests:
+      storage: 2000Gi

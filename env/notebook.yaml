@@ -1,0 +1,45 @@
+# SPDX-License-Identifier: Apache-2.0
+#
+# Kubeflow Notebook with a custom image and 6 GPUs. Fill in the <...> values, then:  kubectl apply -f notebook.yaml
+# - On the platform we used (2026), notebooks created from the web console could not pull a private custom image,
+#   so notebooks that need the custom image are created with kubectl.
+# - Sizing rule used here, per GPU: 14 CPUs, 48Gi memory request / 220Gi limit, 8Gi /dev/shm
+#   (6 GPUs: 84 CPUs, 288Gi request / 1320Gi limit, 48Gi /dev/shm).
+# - presets.sh creates 2-, 4-, 6- and 8-GPU notebooks in one go.
+apiVersion: kubeflow.org/v1
+kind: Notebook
+metadata:
+  name: vasp-gpu6
+  namespace: <namespace>                      # project namespace given by the platform (p-<project>)
+  annotations:
+    mlx.navercorp.com/zone: "<your-gpu-zone>" # GPU zone of your allocation on NAVER Cloud MLXP; delete on other clusters
+spec:
+  template:
+    spec:
+      imagePullSecrets:
+        - name: registry-secret               # docker-registry secret for the private registry
+      containers:
+        - name: vasp-gpu6
+          image: "<registry>/vasp-image:v1"   # image built from env/Dockerfile
+          resources:
+            requests:
+              cpu: "84"
+              memory: 288Gi
+              nvidia.com/gpu: "6"
+            limits:
+              cpu: "84"
+              memory: 1320Gi
+              nvidia.com/gpu: "6"
+          volumeMounts:
+            - mountPath: /home/irteam         # persistent volume = notebook home (VASP, HPC SDK, calculations)
+              name: vasp-data
+            - mountPath: /dev/shm
+              name: dshm
+      volumes:
+        - name: vasp-data
+          persistentVolumeClaim:
+            claimName: <volume-name>          # ReadWriteMany volume created beforehand (env/pvc.yaml)
+        - name: dshm
+          emptyDir:
+            medium: Memory
+            sizeLimit: 48Gi
